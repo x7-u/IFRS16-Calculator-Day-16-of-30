@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Document. IFRS 16 lease calculator.</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<header class="title-block">
+  <div class="tb-top">
+    <div>
+      <p class="eyebrow">Note to the financial statements / Schedule of leases</p>
+      <h1 class="title">Document.</h1>
+      <p class="subtitle">IFRS 16 lease calculator (lessee accounting)</p>
+    </div>
+    <div class="tb-status">
+      {% if env_key_ok %}
+        <span class="status status-on">deepseek live</span>
+      {% else %}
+        <span class="status status-off">deepseek offline / fallback only</span>
+      {% endif %}
+      <span class="status status-quiet" id="run-id-pill" hidden>run <span id="run-id-val"></span></span>
+    </div>
+  </div>
+  <div class="tb-meta">
+    <span>Standard <b>IFRS 16</b></span>
+    <span>Effective <b>1 January 2019</b></span>
+    <span>Scope <b>Lessees only (MVP)</b></span>
+    <span>Local URL <b>127.0.0.1:1016</b></span>
+  </div>
+</header>
+
+<!-- Compose -->
+<section class="compose">
+  <header class="compose-head">
+    <h2>Particulars of the lease</h2>
+    <span class="stand">Type the contract terms below, or load a sample to pre-fill.</span>
+  </header>
+
+  <div class="form-grid">
+    <label class="field field-wide">
+      <span class="field-lab">Lease name</span>
+      <input type="text" id="f-name" maxlength="120" placeholder="e.g. Acme office, London" value="Untitled lease" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Lease ID</span>
+      <input type="text" id="f-lease-id" maxlength="40" placeholder="OFFICE-2026-001" value="LEASE-0001" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Currency</span>
+      <select id="f-currency">
+        <option value="GBP">GBP</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="form-grid">
+    <label class="field">
+      <span class="field-lab">Commencement date</span>
+      <input type="date" id="f-commencement" value="2026-04-01" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Lease term (months)</span>
+      <input type="number" id="f-term-months" min="1" max="600" step="1" value="120" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Payment amount</span>
+      <input type="number" id="f-payment" min="0" step="100" value="25000" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Frequency</span>
+      <select id="f-frequency">
+        <option value="monthly">Monthly</option>
+        <option value="quarterly" selected>Quarterly</option>
+        <option value="annual">Annual</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="form-grid">
+    <label class="field">
+      <span class="field-lab">Payment timing</span>
+      <select id="f-timing">
+        <option value="end">End of period (arrears)</option>
+        <option value="start">Start of period (in advance)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-lab">IBR (annual, %)</span>
+      <input type="number" id="f-ibr" min="0" max="50" step="0.1" value="5.0" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Asset useful life (months)</span>
+      <input type="number" id="f-useful-life" min="0" step="1" placeholder="(defaults to term)" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Currency-zero placeholder</span>
+      <input type="text" disabled value="" />
+    </label>
+  </div>
+
+  <div class="form-grid">
+    <label class="field">
+      <span class="field-lab">Initial direct costs</span>
+      <input type="number" id="f-idc" min="0" step="100" value="0" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Prepayments</span>
+      <input type="number" id="f-prepay" min="0" step="100" value="0" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Lease incentives received</span>
+      <input type="number" id="f-incentives" min="0" step="100" value="0" />
+    </label>
+    <label class="field">
+      <span class="field-lab">Notes</span>
+      <input type="text" id="f-notes" maxlength="200" placeholder="(optional)" />
+    </label>
+  </div>
+
+  <div class="controls-row">
+    <label class="toggle">
+      <input type="checkbox" id="f-skip-ai" />
+      <span>Deterministic only (skip DeepSeek explanation)</span>
+    </label>
+    <button type="button" id="run-btn" class="btn-go">Compute schedule</button>
+    <button type="button" id="clear-btn" class="btn-secondary">Reset</button>
+    <span class="sample-row">
+      <span class="sample-lab">Load sample:</span>
+      {% for s in samples %}
+        <button type="button" class="chip" data-sample="{{ s.id }}" title="{{ s.label }}">{{ s.id }}</button>
+      {% endfor %}
+    </span>
+  </div>
+</section>
+
+<div class="run-status" id="run-status">Type the lease terms above or pick a sample, then compute the schedule.</div>
+
+<main class="page" id="page">
+  <section id="empty-state" class="empty">
+    <p>This calculator runs the full IFRS 16 lessee maths: lease liability at commencement, right-of-use asset, period-by-period amortisation, depreciation, P&amp;L impact, and the maturity analysis required under <b>IFRS 16.58</b>. <br>Press <b>Compute schedule</b> to generate the working papers.</p>
+  </section>
+
+  <section id="result" hidden>
+    <!-- Headline ribbon -->
+    <div class="ribbon" id="ribbon">
+      <div class="cell">
+        <p class="lab">Lease liability at t=0</p>
+        <div class="val" id="hl-liab">--</div>
+        <p class="sub" id="hl-liab-sub">--</p>
+      </div>
+      <div class="cell">
+        <p class="lab">ROU asset at t=0</p>
+        <div class="val" id="hl-rou">--</div>
+        <p class="sub" id="hl-rou-sub">--</p>
+      </div>
+      <div class="cell">
+        <p class="lab">Total P&amp;L over term</p>
+        <div class="val" id="hl-pl">--</div>
+        <p class="sub" id="hl-pl-sub">--</p>
+      </div>
+      <div class="cell">
+        <p class="lab">Year-1 P&amp;L</p>
+        <div class="val" id="hl-y1">--</div>
+        <p class="sub" id="hl-y1-sub">--</p>
+      </div>
+      <!-- Stamps positioned absolutely; only visible when results are shown -->
+      <div class="stamps">
+        <span class="stamp">Prepared by Engine</span>
+        <span class="stamp" id="ai-stamp">Reviewed by AI</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab active" data-tab="schedule">I. Schedule</button>
+      <button class="tab" data-tab="pl">II. P&amp;L impact</button>
+      <button class="tab" data-tab="bs">III. Balance sheet</button>
+      <button class="tab" data-tab="cf">IV. Cash flow</button>
+      <button class="tab" data-tab="maturity">V. Maturity</button>
+      <button class="tab" data-tab="note">VI. Note (AI)</button>
+      <button class="tab" data-tab="charts">VII. Charts</button>
+      <button class="tab" data-tab="exports">VIII. Exports</button>
+    </nav>
+
+    <!-- I. Schedule -->
+    <section class="tab-panel" data-tab-panel="schedule">
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">SCHEDULE I &mdash; Lease liability amortisation, period by period.</p>
+      <div class="table-wrap">
+        <table class="fin-table" id="sched-table">
+          <thead>
+            <tr>
+              <th>Period</th><th>End date</th>
+              <th class="num">Opening liab.</th>
+              <th class="num">Payment</th>
+              <th class="num">Interest</th>
+              <th class="num">Principal</th>
+              <th class="num">Closing liab.</th>
+              <th class="num">Depreciation</th>
+              <th class="num">P&amp;L impact</th>
+              <th class="num">ROU net</th>
+            </tr>
+          </thead>
+          <tbody id="sched-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- II. P&L impact -->
+    <section class="tab-panel" data-tab-panel="pl" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">SCHEDULE II &mdash; P&amp;L impact aggregated by fiscal year.</p>
+      <div class="table-wrap">
+        <table class="fin-table" id="pl-table">
+          <thead>
+            <tr>
+              <th>Fiscal year</th>
+              <th class="num">Interest expense</th>
+              <th class="num">Depreciation</th>
+              <th class="num">Total P&amp;L impact</th>
+            </tr>
+          </thead>
+          <tbody id="pl-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- III. Balance sheet -->
+    <section class="tab-panel" data-tab-panel="bs" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">SCHEDULE III &mdash; Balance-sheet items at each year end, with current / non-current liability split (IAS 1.60).</p>
+      <div class="table-wrap">
+        <table class="fin-table" id="bs-table">
+          <thead>
+            <tr>
+              <th>Fiscal year</th>
+              <th class="num">ROU asset (net)</th>
+              <th class="num">Total lease liability</th>
+              <th class="num">  of which current</th>
+              <th class="num">  of which non-current</th>
+            </tr>
+          </thead>
+          <tbody id="bs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- IV. Cash flow -->
+    <section class="tab-panel" data-tab-panel="cf" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">SCHEDULE IV &mdash; Cash-flow split. Principal -&gt; financing activities. Interest -&gt; operating (IAS 7 election).</p>
+      <div class="table-wrap">
+        <table class="fin-table" id="cf-table">
+          <thead>
+            <tr>
+              <th>Fiscal year</th>
+              <th class="num">Total cash out</th>
+              <th class="num">Operating (interest)</th>
+              <th class="num">Financing (principal)</th>
+            </tr>
+          </thead>
+          <tbody id="cf-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- V. Maturity -->
+    <section class="tab-panel" data-tab-panel="maturity" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">SCHEDULE V &mdash; Maturity analysis of undiscounted lease payments (IFRS 16.58).</p>
+      <div class="maturity-grid" id="maturity-grid"></div>
+    </section>
+
+    <!-- VI. Note -->
+    <section class="tab-panel" data-tab-panel="note" hidden>
+      <div class="note">
+        <p class="fig-cap" style="text-align:left;margin:0 0 10px;">NOTE TO THE FINANCIAL STATEMENTS &mdash; plain-English commentary by DeepSeek V4 (or deterministic fallback).</p>
+        <p class="headline" id="note-headline">--</p>
+        <p style="margin:14px 0 0;" id="note-frontloading">--</p>
+
+        <div class="lines" id="note-lines"></div>
+
+        <div class="checklist">
+          <h4>Watch for</h4>
+          <ol id="note-watchfor"></ol>
+        </div>
+        <div class="checklist" style="margin-top:14px;">
+          <h4>IFRS 16 disclosure checklist</h4>
+          <ol id="note-disclosure"></ol>
+        </div>
+        <p class="cm-meta" id="note-meta">--</p>
+      </div>
+    </section>
+
+    <!-- VII. Charts -->
+    <section class="tab-panel" data-tab-panel="charts" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">FIGURES &mdash; renders match the schedules above.</p>
+      <div class="chart-row">
+        <img id="fig-balances" alt="Balance sheet items over the lease term" />
+        <img id="fig-impact" alt="Interest + depreciation per year" />
+        <img id="fig-cumulative" class="full" alt="Cumulative IFRS 16 P&L vs IAS 17 equivalent" />
+        <img id="fig-maturity" class="full" alt="Maturity analysis" />
+      </div>
+    </section>
+
+    <!-- VIII. Exports -->
+    <section class="tab-panel" data-tab-panel="exports" hidden>
+      <p class="fig-cap" style="text-align:left;margin:0 0 10px;">EXPORTS &mdash; 7-sheet workbook + 3 utf-8-sig CSVs.</p>
+      <div class="dl-row">
+        <button type="button" id="export-btn" class="btn-secondary">Generate workbook + CSVs</button>
+        <a id="dl-xlsx" class="dl-btn" hidden>Workbook</a>
+        <a id="dl-schedule" class="dl-btn" hidden>Schedule CSV</a>
+        <a id="dl-year" class="dl-btn" hidden>Year impact CSV</a>
+        <a id="dl-maturity" class="dl-btn" hidden>Maturity CSV</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="colophon">
+  <p>Local only on 127.0.0.1:1016. Schedules prepared in accordance with IFRS 16 paragraphs 22 to 49. Lessee accounting only; lessor and modification flows are post-30 expansion.</p>
+  <span>Day 16 / 30 / Document.</span>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

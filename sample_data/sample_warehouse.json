@@ -1,0 +1,18 @@
+{
+  "lease_id": "WAREHOUSE-2026-001",
+  "name": "Northbridge warehouse, Milton Keynes",
+  "currency": "GBP",
+  "commencement_date": "2026-01-01",
+  "lease_term_months": 180,
+  "payment_amount": 80000,
+  "payment_frequency": "quarterly",
+  "payment_timing": "end",
+  "incremental_borrowing_rate": 0.06,
+  "initial_direct_costs": 18000,
+  "prepayments": 0,
+  "lease_incentives_received": 0,
+  "asset_useful_life_months": null,
+  "lessor": "Northbridge Properties Ltd",
+  "lessee": "Northbridge Logistics Ltd",
+  "notes": "Industrial unit, 45,000 sq ft. 15-year FRI lease, quarterly rent GBP 80,000."
+}

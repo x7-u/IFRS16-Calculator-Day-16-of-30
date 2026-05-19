@@ -1,0 +1,608 @@
+/* Day 16. IFRS 16 lease calculator -- dark cocoa library aesthetic.
+
+   Deep cocoa page with warm cream text. Dusty teal sits as the true
+   cool complement of brown, brass gold as the analogous warm accent,
+   terracotta as the alert tone (not red on brown, which fights -- a
+   warmer red-orange that lives in the same family). The palette is
+   unambiguously mocha but built on proper colour-theory complements
+   rather than monochrome brown stacking. Distinct from the printer-
+   white legal-pad direction of earlier days and from the caramel
+   misfire that preceded this. */
+
+:root {
+  /* Page surfaces -- darker and tighter, muted single-hue browns.
+     Value steps between bands are small (~5-6 L points) so the layered
+     surfaces feel subtle, not striped. */
+  --paper:        #221912;      /* deep muted cocoa -- the dominant page */
+  --paper-tint:   #29201A;      /* row banding -- one quiet notch lighter */
+  --paper-deep:   #1B130E;      /* header / schedule band -- a notch deeper */
+  --paper-dark:   #130D08;      /* deepest emphatic surface */
+  --leather:      #0A0604;      /* near-black brown -- body chrome */
+  --rule:         #5C4533;      /* mid brown hairline -- muted, not brass */
+  --rule-fine:    #3A2A1E;      /* faint hairline, barely visible on cocoa */
+  --rule-dark:    #C2962A;      /* totals underline -- brass gold (kept as accent) */
+
+  /* Text inks (now cream-side because page is dark) */
+  --ink:          #F0E4D0;      /* warm cream -- primary readable text */
+  --ink-soft:     #D9C7AB;      /* softened */
+  --ink-mute:     #A89175;      /* muted khaki */
+  --ink-faint:    #7A6953;      /* very muted */
+  --cream:        #FAEFD9;      /* brightest -- stamps + highlights */
+
+  /* Accent palette -- complementary rather than monochrome */
+  --navy:         #6B95A4;      /* dusty teal -- COMPLEMENT to brown, cool */
+  --sage:         #9DAA72;      /* dusty olive -- positives */
+  --crimson:      #B5573C;      /* terracotta -- interest expense */
+  --rule-red:     #C76A45;      /* brighter terracotta -- stamps + adverse */
+  --gold:         #C2962A;      /* muted brass -- IFRS standard references */
+
+  --serif:    "Iowan Old Style", "Charter", "Cambria", "Georgia", "Times New Roman", serif;
+  --serif-display: "Cambria", "Iowan Old Style", "Charter", "Georgia", serif;
+  --sans:     "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --mono:     "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  --smcaps:   "Trajan Pro", "Optima", "Cinzel", "Charter", "Cambria", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--leather); }
+body {
+  background: var(--leather);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+::selection { background: var(--gold); color: var(--paper-dark); }
+a { color: var(--navy); text-underline-offset: 3px; }
+a:hover { color: var(--gold); }
+code, .mono { font-family: var(--mono); }
+
+/* ---------- Title block (legal document header) ---------- */
+
+.title-block {
+  border-top: 4px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 22px 36px 12px;
+  background: var(--paper);
+  position: relative;
+}
+/* No paper-grain gradient. Flat cocoa across the title block. */
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 0 0 6px;
+}
+.title {
+  margin: 0;
+  font-family: var(--serif-display);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.subtitle {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+.tb-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 28px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+}
+.tb-meta b { color: var(--ink); font-family: var(--mono); font-weight: 700; }
+
+/* Right-side status + run pill */
+.tb-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 22px;
+}
+.tb-status {
+  display: flex; gap: 8px; align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.status::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sage); display: inline-block;
+}
+.status-on::before { background: var(--sage); }
+.status-off::before { background: var(--rule-red); }
+.status-quiet { color: var(--ink-mute); border-color: var(--rule); }
+.status-quiet::before { background: var(--ink-mute); }
+
+/* ---------- Compose region ---------- */
+
+.compose {
+  margin: 24px 36px 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  position: relative;
+}
+.compose-head {
+  background: var(--paper-deep);
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--ink);
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 18px;
+}
+.compose-head h2 {
+  margin: 0;
+  font-family: var(--smcaps);
+  font-size: 13px;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.compose-head .stand {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 18px;
+  padding: 16px 18px;
+}
+.form-grid.tight { grid-template-columns: repeat(6, 1fr); }
+
+.field {
+  display: flex; flex-direction: column; gap: 4px;
+  min-width: 0;
+}
+.field-wide { grid-column: span 2; }
+.field-lab {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.field input, .field select {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  padding: 4px 0;
+  outline: none;
+  border-radius: 0;
+  appearance: none;
+}
+.field input:focus, .field select:focus {
+  border-bottom-color: var(--crimson);
+  border-bottom-width: 2px;
+}
+
+.controls-row {
+  padding: 12px 18px 16px;
+  border-top: 1px dashed var(--rule-fine);
+  display: flex; flex-wrap: wrap; gap: 12px 18px;
+  align-items: center;
+  background: var(--paper-tint);
+}
+.toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.toggle input { accent-color: var(--ink); width: 15px; height: 15px; }
+
+.btn-go {
+  font-family: var(--smcaps);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-dark);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  padding: 9px 22px;
+  cursor: pointer;
+}
+.btn-go:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--paper-dark);
+}
+.btn-go:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-secondary {
+  font-family: var(--smcaps);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.btn-secondary:hover { background: var(--ink); color: var(--paper); }
+
+.sample-row {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin-left: auto;
+}
+.sample-lab {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.chip {
+  font-family: var(--smcaps);
+  font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 5px 11px;
+  cursor: pointer;
+}
+.chip:hover { background: var(--ink); color: var(--paper); }
+.chip.active { background: var(--ink); color: var(--paper); }
+
+.run-status {
+  margin: 14px 36px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  min-height: 14px;
+}
+
+/* ---------- Page ---------- */
+
+.page { padding: 22px 36px 28px; }
+
+.empty {
+  margin: 22px 0;
+  padding: 28px;
+  border: 1px solid var(--rule);
+  text-align: center;
+  font-family: var(--serif);
+  background: var(--paper);
+  color: var(--ink-mute);
+}
+.empty b { color: var(--ink); font-style: italic; }
+
+/* Schedule = a section card; reads like a legal schedule */
+
+.schedule {
+  margin: 0 0 28px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  position: relative;
+}
+.schedule-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper-deep);
+  padding: 12px 18px 10px;
+}
+.schedule-head h2 {
+  margin: 0;
+  font-family: var(--smcaps);
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.schedule-head .ref {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.schedule-body { padding: 16px 22px; }
+
+/* Headline ribbon: four monolithic cells */
+
+.ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.ribbon .cell {
+  padding: 16px 18px;
+  border-right: 1px solid var(--ink);
+  background: var(--paper);
+}
+.ribbon .cell:last-child { border-right: 0; }
+.ribbon .lab {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 0 0 6px;
+}
+.ribbon .val {
+  font-family: var(--mono);
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.1;
+  font-weight: 700;
+}
+.ribbon .sub {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+
+/* Stamps (rotated red ink) */
+
+.stamps {
+  position: absolute;
+  top: 16px; right: 22px;
+  display: flex; gap: 14px;
+  pointer-events: none;
+}
+.stamp {
+  font-family: var(--smcaps);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rule-red);
+  border: 2px solid var(--rule-red);
+  padding: 5px 10px;
+  background: var(--paper-deep);           /* flat deeper cocoa behind stamp */
+  transform: rotate(-3deg);
+  white-space: nowrap;
+}
+.stamp:nth-child(2) { transform: rotate(2deg); }
+
+/* Tabs (binder tabs at the top of the result region) */
+
+.tabbar {
+  display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--ink);
+  margin: 24px 0 0 0;
+}
+.tab {
+  flex: 1 1 0;
+  font-family: var(--smcaps);
+  font-size: 12px; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  margin-right: -1px;
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: center;
+}
+.tab:hover { background: var(--paper-deep); }
+.tab.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.tab-panel {
+  border: 1px solid var(--ink);
+  border-top: 0;
+  background: var(--paper);
+  padding: 18px 22px;
+}
+
+/* Tables (legal-document hairlines + accounting totals) */
+
+.fin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.fin-table thead th {
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--smcaps);
+  font-size: 11px; letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 2px solid var(--ink);
+  border-top: 1px solid var(--ink);
+}
+.fin-table thead th.num { text-align: right; }
+.fin-table tbody td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--rule-fine);
+  white-space: nowrap;
+}
+.fin-table tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fin-table tbody tr:nth-child(even) td { background: var(--paper-tint); }
+.fin-table tbody tr.subtotal td {
+  font-weight: 700;
+  border-top: 1px solid var(--ink);
+  background: var(--paper-deep);
+}
+.fin-table tbody tr.total td {
+  font-weight: 700;
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);     /* classic accounting double underline */
+  background: var(--paper-deep);
+}
+.fin-table tbody td .neg { color: var(--rule-red); }
+
+.table-wrap { overflow-x: auto; }
+
+/* Maturity bands as inline mini-bars */
+
+.maturity-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.maturity-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 160px;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.maturity-row .lab {
+  font-family: var(--smcaps);
+  font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.maturity-row .bar {
+  height: 10px;
+  background: var(--rule-fine);
+  position: relative;
+}
+.maturity-row .bar > span {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--navy);
+}
+.maturity-row .amt { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Charts panel */
+
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.chart-row .full { grid-column: 1 / -1; }
+.chart-row img {
+  width: 100%; height: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.fig-cap {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* Disclosure (AI commentary) */
+
+.note {
+  font-family: var(--serif);
+  line-height: 1.65;
+}
+.note .headline {
+  background: var(--paper-deep);
+  border-left: 4px solid var(--ink);
+  padding: 12px 16px;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 17px;
+}
+.note .lines {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--rule-fine);
+}
+.note .line {
+  border-bottom: 1px solid var(--rule-fine);
+  padding: 10px 0;
+}
+.note .line .lab {
+  font-family: var(--smcaps);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--navy);
+  display: block;
+  margin-bottom: 3px;
+}
+.note .checklist {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  background: var(--paper-deep);
+  border: 1px solid var(--ink);
+}
+.note .checklist h4 {
+  margin: 0 0 8px;
+  font-family: var(--smcaps);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.note .checklist ol { margin: 0; padding-left: 20px; font-family: var(--serif); }
+.note .checklist ol li { padding: 4px 0; }
+
+.cm-meta {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.10em;
+  color: var(--ink-faint);
+  text-align: right;
+  border-top: 1px dashed var(--rule-fine);
+  padding-top: 6px;
+}
+
+/* Exports */
+
+.dl-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dl-btn {
+  font-family: var(--smcaps);
+  font-size: 11px; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 6px 14px;
+  text-decoration: none;
+}
+.dl-btn:hover { background: var(--ink); color: var(--paper); }
+
+/* Colophon / signature footer */
+
+.colophon {
+  margin: 28px 36px 28px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink-mute);
+  display: flex; justify-content: space-between; gap: 22px;
+  flex-wrap: wrap;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 980px) {
+  .form-grid, .form-grid.tight { grid-template-columns: repeat(2, 1fr); }
+  .ribbon { grid-template-columns: repeat(2, 1fr); }
+  .ribbon .cell { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .chart-row { grid-template-columns: 1fr; }
+  .stamps { position: static; margin-top: 12px; }
+}

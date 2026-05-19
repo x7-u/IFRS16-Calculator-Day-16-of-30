@@ -1,0 +1,18 @@
+{
+  "lease_id": "RETAIL-2026-001",
+  "name": "High Street retail unit, Bath",
+  "currency": "GBP",
+  "commencement_date": "2026-03-01",
+  "lease_term_months": 84,
+  "payment_amount": 18000,
+  "payment_frequency": "monthly",
+  "payment_timing": "start",
+  "incremental_borrowing_rate": 0.055,
+  "initial_direct_costs": 5000,
+  "prepayments": 3000,
+  "lease_incentives_received": 8000,
+  "asset_useful_life_months": null,
+  "lessor": "Bath Heritage Property Co.",
+  "lessee": "Highstreet Retail Ltd",
+  "notes": "7-year retail lease. Monthly rent paid in advance (annuity due). One-off fit-out incentive received."
+}

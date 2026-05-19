@@ -1,0 +1,18 @@
+{
+  "lease_id": "VAN-2026-001",
+  "name": "Ford Transit Custom commercial vehicle",
+  "currency": "GBP",
+  "commencement_date": "2026-06-01",
+  "lease_term_months": 48,
+  "payment_amount": 450,
+  "payment_frequency": "monthly",
+  "payment_timing": "end",
+  "incremental_borrowing_rate": 0.07,
+  "initial_direct_costs": 0,
+  "prepayments": 0,
+  "lease_incentives_received": 0,
+  "asset_useful_life_months": 60,
+  "lessor": "FleetLease UK Ltd",
+  "lessee": "Acme Software Ltd",
+  "notes": "4-year operating-style lease via finance company. Monthly payment GBP 450 in arrears."
+}

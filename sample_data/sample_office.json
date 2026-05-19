@@ -1,0 +1,18 @@
+{
+  "lease_id": "OFFICE-2026-001",
+  "name": "Acme Software office lease, London",
+  "currency": "GBP",
+  "commencement_date": "2026-04-01",
+  "lease_term_months": 120,
+  "payment_amount": 25000,
+  "payment_frequency": "quarterly",
+  "payment_timing": "end",
+  "incremental_borrowing_rate": 0.05,
+  "initial_direct_costs": 8000,
+  "prepayments": 0,
+  "lease_incentives_received": 12000,
+  "asset_useful_life_months": null,
+  "lessor": "Acme Property LLP",
+  "lessee": "Acme Software Ltd",
+  "notes": "Open-plan office in EC1, 1,800 sq ft. 10-year lease, quarterly rent of GBP 25,000."
+}
